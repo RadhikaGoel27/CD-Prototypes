@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country Delight — Basket Expansion Prototype</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --g1:#1B5E20;--g2:#2E7D32;--g3:#3AB54A;--g4:#66BB6A;--g5:#C8E6C9;
+  --gbg:#EAF7EB;--wh:#FFFFFF;--bk:#1A1A1A;--gr:#6B7280;--bg:#F4F7F4;
+  --yl:#FFF8E1;--ya:#F59E0B;--or:#EA6C00;--rd:#DC2626;--pu:#7B1FA2;
+  --shadow:0 2px 12px rgba(0,0,0,.10);--shadow-lg:0 4px 24px rgba(0,0,0,.14);
+  --r:14px;--r-sm:8px;--r-xs:5px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito Sans',sans-serif;background:#1a1a1a;color:var(--bk);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;}
+
+/* ── SHELL ─────────────────────────────────────────── */
+.shell{display:flex;gap:28px;max-width:1300px;width:100%;align-items:flex-start;}
+
+/* ── LEFT NAV ──────────────────────────────────────── */
+.sidenav{width:224px;flex-shrink:0;position:sticky;top:32px;}
+.sidenav-logo{font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;color:#fff;margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.sidenav-logo span{background:var(--g3);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.phase-group{margin-bottom:20px;}
+.phase-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:2px;text-transform:uppercase;padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;transition:.15s;margin-bottom:2px;font-size:12.5px;color:rgba(255,255,255,.6);font-weight:600;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:var(--g3);color:#fff;}
+.nav-item .ni-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:currentColor;opacity:.5;}
+.nav-item.active .ni-dot{background:#fff;opacity:1;}
+
+/* ── PHONE FRAME ───────────────────────────────────── */
+.phone-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;}
+.phone{width:360px;min-height:720px;background:var(--bg);border-radius:36px;box-shadow:0 0 0 10px #2a2a2a,0 0 0 12px #333,var(--shadow-lg);overflow:hidden;position:relative;font-family:'Nunito Sans',sans-serif;}
+.phone-notch{height:36px;background:var(--wh);display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:700;color:var(--bk);}
+.phone-notch .time{font-size:13px;}
+.phone-notch .icons{display:flex;gap:4px;font-size:11px;}
+
+/* ── SCREEN COMPONENTS ─────────────────────────────── */
+.screen{display:none;flex-direction:column;min-height:684px;position:relative;}
+.screen.active{display:flex;}
+
+/* APP BAR */
+.app-bar{background:var(--wh);padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0;position:sticky;top:0;z-index:10;}
+.app-bar-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;color:var(--bk);}
+.app-bar-sub{font-size:11px;color:var(--gr);margin-top:1px;font-weight:600;}
+.back-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f5f5f5;cursor:pointer;font-size:14px;color:var(--gr);}
+.cart-btn{background:var(--g3);color:#fff;border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* BOTTOM NAV */
+.bottom-nav{background:var(--wh);border-top:1px solid #f0f0f0;display:flex;padding:8px 0 10px;position:sticky;bottom:0;z-index:10;}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:9px;font-weight:700;color:var(--gr);}
+.bn-item.active{color:var(--g3);}
+.bn-icon{font-size:16px;}
+.bn-dot{width:4px;height:4px;border-radius:50%;background:var(--g3);margin:1px auto 0;}
+
+/* SECTIONS */
+.section-head{font-size:10px;font-weight:800;color:var(--gr);letter-spacing:1.5px;text-transform:uppercase;padding:14px 18px 6px;}
+.card{background:var(--wh);border-radius:var(--r);margin:0 12px 10px;box-shadow:var(--shadow);overflow:hidden;}
+.card-inner{padding:14px;}
+
+/* GREEN BUTTON */
+.btn-green{background:var(--g3);color:#fff;border:none;border-radius:var(--r-sm);padding:12px 20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;width:100%;transition:.15s;letter-spacing:.3px;}
+.btn-green:hover{background:var(--g2);}
+.btn-outline{background:transparent;color:var(--g3);border:1.5px solid var(--g3);border-radius:var(--r-sm);padding:9px 20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;transition:.15s;}
+.btn-outline:hover{background:var(--gbg);}
+.btn-sm{padding:7px 14px;font-size:11px;border-radius:6px;}
+.btn-dark{background:var(--bk);}
+
+/* TAGS/BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;}
+.badge-green{background:var(--gbg);color:var(--g2);}
+.badge-orange{background:#FFF3E0;color:var(--or);}
+.badge-red{background:#FEE2E2;color:var(--rd);}
+.badge-purple{background:#F3E5F5;color:var(--pu);}
+.badge-yellow{background:var(--yl);color:#92400E;}
+
+/* PRODUCT ROW */
+.prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;}
+.prod-thumb{width:44px;height:44px;border-radius:var(--r-sm);background:var(--gbg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.prod-info{flex:1;}
+.prod-name{font-size:12.5px;font-weight:700;color:var(--bk);}
+.prod-sub{font-size:11px;color:var(--gr);margin-top:1px;}
+.prod-price{font-size:13px;font-weight:800;color:var(--bk);}
+.prod-old{text-decoration:line-through;color:var(--gr);font-size:11px;margin-left:3px;font-weight:400;}
+.prod-off{color:var(--rd);font-size:10px;font-weight:700;margin-left:4px;}
+.add-btn{background:var(--wh);border:1.5px solid var(--g3);color:var(--g3);padding:6px 14px;border-radius:6px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap;}
+
+/* PROGRESS BAR */
+.prog-wrap{background:#eee;border-radius:99px;height:8px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g3),var(--g4));transition:width .5s;}
+
+/* GREEN STRIP */
+.savings-strip{background:var(--g3);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;}
+.savings-strip .sub{font-size:10px;opacity:.85;font-weight:400;}
+
+/* OVERLAY / POPUP */
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:.25s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.bottom-sheet{background:var(--wh);border-radius:24px 24px 0 0;padding:0 0 24px;width:100%;transform:translateY(100%);transition:.3s cubic-bezier(.32,.72,0,1);}
+.overlay.show .bottom-sheet{transform:translateY(0);}
+.sheet-handle{width:40px;height:4px;background:#ddd;border-radius:99px;margin:12px auto 16px;}
+.sheet-header{padding:0 18px 14px;border-bottom:1px solid #f0f0f0;}
+.sheet-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;color:var(--bk);}
+.sheet-sub{font-size:12px;color:var(--gr);margin-top:3px;}
+.sheet-body{padding:14px 18px;}
+
+/* TIER TRACK */
+.tier-track{display:flex;align-items:center;gap:0;margin:12px 0;}
+.tier-node{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;position:relative;z-index:2;}
+.tier-line{flex:1;height:3px;background:#eee;position:relative;}
+.tier-line.done{background:var(--g3);}
+.tier-node.done{background:var(--g3);color:#fff;}
+.tier-node.current{background:var(--ya);color:#fff;box-shadow:0 0 0 4px rgba(245,158,11,.2);}
+.tier-node.locked{background:#eee;color:#aaa;}
+
+/* TIMELINE (gifts) */
+.timeline{padding:0 4px;}
+.tl-item{display:flex;gap:10px;padding-bottom:16px;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:#ddd;z-index:0;}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;position:relative;z-index:1;}
+.tl-dot.done{background:var(--g3);color:#fff;}
+.tl-dot.next{background:var(--ya);color:#fff;}
+.tl-dot.locked{background:#eee;color:#aaa;border:2px dashed #ccc;}
+.tl-content{flex:1;padding-top:4px;}
+.tl-label{font-size:12.5px;font-weight:700;color:var(--bk);}
+.tl-sub{font-size:11px;color:var(--gr);margin-top:1px;}
+
+/* UNLOCK BAR (Swiggy-style) */
+.unlock-bar{background:#1a1a1a;border-radius:var(--r-sm);overflow:hidden;margin:8px 0;}
+.unlock-tier{display:flex;align-items:center;padding:10px 14px;gap:10px;border-bottom:1px solid rgba(255,255,255,.06);}
+.unlock-tier:last-child{border-bottom:none;}
+.unlock-tier.active{background:rgba(58,181,74,.12);}
+.unlock-icon{font-size:16px;}
+.unlock-info{flex:1;}
+.unlock-title{font-size:12px;font-weight:700;color:#fff;}
+.unlock-sub{font-size:10px;color:rgba(255,255,255,.4);}
+.unlock-tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;}
+.unlock-tag.active{background:rgba(58,181,74,.2);color:#4ade80;}
+.unlock-tag.locked{background:rgba(255,255,255,.06);color:rgba(255,255,255,.3);}
+
+/* COMPARE TABLE */
+.compare-table{border-radius:var(--r-sm);overflow:hidden;border:1px solid #f0f0f0;}
+.compare-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border-bottom:1px solid #f0f0f0;}
+.compare-row:last-child{border-bottom:none;}
+.compare-cell{padding:9px 10px;font-size:11px;text-align:center;}
+.compare-cell:first-child{text-align:left;color:var(--gr);}
+.compare-cell.cd{background:var(--gbg);color:var(--g2);font-weight:700;}
+.compare-head{background:#f9f9f9;font-weight:800;font-size:11px;}
+.compare-head .cd{color:var(--g2);}
+
+/* RECIPE CARD */
+.recipe-hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:16px;border-radius:var(--r-sm);margin-bottom:14px;position:relative;overflow:hidden;}
+.recipe-hero::after{content:'🍽️';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:40px;opacity:.4;}
+
+/* EARN GRID */
+.earn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.earn-card{background:var(--wh);border:1px solid #f0f0f0;border-radius:var(--r-sm);padding:10px 8px;text-align:center;}
+.earn-icon{font-size:20px;margin-bottom:4px;}
+.earn-label{font-size:10px;font-weight:700;color:var(--bk);}
+.earn-pts{font-size:11px;color:var(--g3);font-weight:800;}
+
+/* SNACK POPUP */
+#snack-overlay .bottom-sheet{background:var(--wh);}
+.snack-body{padding:16px 18px;}
+
+/* STREAKS */
+.streak-row{display:flex;gap:6px;}
+.streak-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+.streak-dot.done{background:var(--g3);color:#fff;}
+.streak-dot.today{background:var(--ya);color:#fff;box-shadow:0 0 0 3px rgba(245,158,11,.2);}
+.streak-dot.empty{background:#f0f0f0;color:#ccc;}
+
+/* DIETITIAN CARDS */
+.diet-cards{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;}
+.diet-card{min-width:120px;background:var(--wh);border:1px solid #f0f0f0;border-radius:var(--r-sm);padding:12px 10px;text-align:center;flex-shrink:0;}
+.diet-card-top{height:4px;border-radius:4px 4px 0 0;margin:-12px -10px 10px;position:relative;top:-1px;}
+
+/* SCROLLABLE CONTENT */
+.scroll-content{flex:1;overflow-y:auto;scrollbar-width:none;}
+.scroll-content::-webkit-scrollbar{display:none;}
+
+/* PHASE LABELS */
+.phase-banner{display:flex;align-items:center;gap:8px;padding:10px 18px;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.phase-1{background:var(--gbg);color:var(--g2);}
+.phase-2{background:#FFF3E0;color:var(--or);}
+.phase-3{background:#E3F2FD;color:#1565C0;}
+.phase-4{background:#F3E5F5;color:var(--pu);}
+
+/* INFO BOX */
+.info-box{background:var(--gbg);border-left:3px solid var(--g3);border-radius:var(--r-xs);padding:10px 12px;margin:8px 0;font-size:12px;color:var(--g1);line-height:1.5;}
+
+/* SCREEN-SPECIFIC TWEAKS */
+.home-hero{background:linear-gradient(150deg,var(--g1) 0%,var(--g2) 100%);padding:18px;color:#fff;position:relative;overflow:hidden;}
+.home-hero::after{content:'🥛';position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:52px;opacity:.15;}
+.home-greeting{font-size:12px;opacity:.7;margin-bottom:4px;}
+.home-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:20px;margin-bottom:6px;}
+.home-delivery{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:700;}
+
+/* ACCORDION */
+.acc-item{border-bottom:1px solid #f0f0f0;}
+.acc-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;cursor:pointer;font-size:13px;font-weight:700;color:var(--bk);}
+.acc-body{display:none;padding:0 18px 14px;}
+.acc-body.open{display:block;}
+
+/* INLINE TOGGLE */
+.toggle-row{display:flex;background:#f5f5f5;border-radius:6px;padding:2px;margin:10px 0;}
+.toggle-opt{flex:1;text-align:center;padding:8px 6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;color:var(--gr);transition:.15s;}
+.toggle-opt.selected{background:var(--wh);color:var(--g2);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+
+/* SLIDE-IN ANIMATION */
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.screen.active .card,.screen.active .phase-banner{animation:slideUp .22s ease forwards;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── LEFT NAVIGATION ────────────────────────────── -->
+<nav class="sidenav">
+  <div class="sidenav-logo"><span>🥛</span> Country Delight</div>
+
+  <div class="phase-group">
+    <div class="phase-label">Phase 1 · Quick Wins</div>
+    <div class="nav-item active" onclick="go('snack')"><span class="ni-dot"></span>Snack of the Day</div>
+    <div class="nav-item" onclick="go('checkout')"><span class="ni-dot"></span>Default Add at Checkout</div>
+    <div class="nav-item" onclick="go('weekly')"><span class="ni-dot"></span>Weekly Add-On</div>
+    <div class="nav-item" onclick="go('d3d5')"><span class="ni-dot"></span>D3–D5 Activation Booster</div>
+  </div>
+
+  <div class="phase-group">
+    <div class="phase-label">Phase 2 · Habit Builders</div>
+    <div class="nav-item" onclick="go('bundles')"><span class="ni-dot"></span>Subscription Bundles</div>
+    <div class="nav-item" onclick="go('bulkdrop')"><span class="ni-dot"></span>Monthly Bulk Drop Day</div>
+    <div class="nav-item" onclick="go('earnrate')"><span class="ni-dot"></span>Higher Earn Rate</div>
+    <div class="nav-item" onclick="go('milestone')"><span class="ni-dot"></span>Milestone Unlocks</div>
+    <div class="nav-item" onclick="go('family')"><span class="ni-dot"></span>Family Plan</div>
+  </div>
+
+  <div class="phase-group">
+    <div class="phase-label">Phase 3 · Trust Builders</div>
+    <div class="nav-item" onclick="go('transparency')"><span class="ni-dot"></span>Source Transparency</div>
+    <div class="nav-item" onclick="go('trustbridge')"><span class="ni-dot"></span>Trust Bridge Trial</div>
+    <div class="nav-item" onclick="go('exclusivity')"><span class="ni-dot"></span>Category Exclusivity</div>
+  </div>
+
+  <div class="phase-group">
+    <div class="phase-label">Phase 4 · Differentiation</div>
+    <div class="nav-item" onclick="go('recipe')"><span class="ni-dot"></span>Recipe-Led Commerce</div>
+    <div class="nav-item" onclick="go('dietitian')"><span class="ni-dot"></span>Dietitian Baskets</div>
+    <div class="nav-item" onclick="go('greenpoints')"><span class="ni-dot"></span>Zero-Waste Green Points</div>
+  </div>
+</nav>
+
+<!-- ── PHONE ──────────────────────────────────────── -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="phone-notch">
+    <span class="time">9:41</span>
+    <span class="icons">▲▲ 52%</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S1 · SNACK OF THE DAY
+  ══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-snack">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">Morning delivery · 5–7:30 AM</div></div>
+      <div class="cart-btn" onclick="showSnack()">🛒 1</div>
+    </div>
+    <div class="scroll-content">
+      <div class="home-hero">
+        <div class="home-greeting">Tomorrow's delivery</div>
+        <div class="home-title">Full Cream Milk 500ml</div>
+        <div class="home-delivery">🟢 Confirmed · Thu, 6 Mar</div>
+      </div>
+      <div class="phase-banner phase-1">⚡ Phase 1 · Snack of the Day</div>
+      <div class="card" style="cursor:pointer;" onclick="showSnack()">
+        <div class="card-inner">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-family:'Nunito';font-weight:800;font-size:14px;">⚡ Snack of the Day</span>
+            <span class="badge badge-red">Today only</span>
+          </div>
+          <div class="prod-row" style="padding:0;margin-bottom:10px;">
+            <div class="prod-thumb">🍪</div>
+            <div class="prod-info"><div class="prod-name">Peanut Chikki 90g</div><div class="prod-sub">Farm sourced · No preservatives</div></div>
+            <div style="text-align:right;"><div class="prod-price">₹20</div><div class="prod-old">₹35</div></div>
+          </div>
+          <button class="btn-green" onclick="showSnack();event.stopPropagation()">Add to Tomorrow's Delivery</button>
+          <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--gr);">Rotates daily · Tap to see today's offer</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="font-family:'Nunito';font-weight:800;font-size:13px;margin-bottom:8px;">Why this works</div>
+          <div class="info-box">Because the delivery is already scheduled, the snack feels like a convenient add-on — not a separate purchase. Decision friction is near zero.</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="badge badge-green">₹15–₹30 target price</span>
+            <span class="badge badge-green">1-tap add</span>
+            <span class="badge badge-green">Personalised by history</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+    <!-- Snack popup -->
+    <div class="overlay" id="snack-overlay" onclick="hideSnack()">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">⚡ Snack of the Day</div>
+          <div class="sheet-sub">Delivered with tomorrow's milk — no extra trip needed</div>
+        </div>
+        <div class="snack-body">
+          <div class="prod-row" style="padding:0;margin-bottom:14px;align-items:flex-start;">
+            <div class="prod-thumb" style="width:60px;height:60px;font-size:28px;">🍪</div>
+            <div class="prod-info">
+              <div class="prod-name">Peanut Chikki 90g</div>
+              <div class="prod-sub">Contains: groundnuts, jaggery, sesame</div>
+              <div style="margin-top:6px;display:flex;align-items:center;gap:8px;"><span style="font-size:18px;font-weight:900;color:var(--g3);">₹20</span><span style="text-decoration:line-through;color:var(--gr);font-size:13px;">₹35</span><span class="badge badge-red">43% off</span></div>
+            </div>
+          </div>
+          <div class="toggle-row" id="snack-toggle">
+            <div class="toggle-opt selected" onclick="selectToggle('snack-toggle',0)">One-time ₹20</div>
+            <div class="toggle-opt" onclick="selectToggle('snack-toggle',1)">Subscribe ₹18 <span style="font-size:9px;color:var(--g3);">Save 10%</span></div>
+          </div>
+          <button class="btn-green" onclick="snackAdded()" style="margin-top:10px;">Add to Tomorrow's Delivery →</button>
+          <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--gr);cursor:pointer;" onclick="hideSnack()">No thanks, skip today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S2 · DEFAULT ADD AT CHECKOUT
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-checkout">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Review Cart</div><div class="app-bar-sub">Wed, 5 Mar</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-1">⚡ Phase 1 · Default Add at Checkout</div>
+      <div class="section-head">Your Delivery</div>
+      <div class="card">
+        <div class="card-inner">
+          <div class="prod-row" style="padding:0;">
+            <div class="prod-thumb">🥛</div>
+            <div class="prod-info"><div class="prod-name">Full Cream Milk 500ml</div><div class="prod-sub">Morning delivery · 5–7:30 AM</div></div>
+            <div class="prod-price">₹32</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">✨ Often ordered with your milk</div>
+      <div class="card" style="border:1.5px solid var(--ya);">
+        <div class="card-inner">
+          <div style="font-size:11px;font-weight:700;color:var(--or);margin-bottom:10px;">Pre-added to your order — tap ✕ to remove</div>
+          <div class="prod-row" style="padding:0;margin-bottom:12px;">
+            <div style="width:18px;height:18px;background:var(--g3);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;flex-shrink:0;">✓</div>
+            <div class="prod-thumb">🍯</div>
+            <div class="prod-info"><div class="prod-name">Raw Farm Honey 250g</div><div class="prod-sub">Unprocessed · Direct from farm</div></div>
+            <div style="text-align:right;"><div class="prod-price">₹112</div><div class="prod-old">₹140</div></div>
+          </div>
+          <button class="btn-outline btn-sm" onclick="removeHoney(this)">✕ Remove from order</button>
+        </div>
+      </div>
+
+      <div class="savings-strip">
+        <div>✦ You are saving <strong>₹47</strong> on this order<div class="sub">Items ₹28 · Free delivery ₹19</div></div>
+        <div>🎉</div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+            <span style="color:var(--gr);">Milk + Honey</span><span>₹144</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+            <span style="color:var(--gr);">Delivery</span><span style="color:var(--g3);">FREE</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;border-top:1px solid #f0f0f0;padding-top:8px;margin-top:4px;">
+            <span>Total</span><span>₹144</span>
+          </div>
+        </div>
+      </div>
+      <div style="padding:4px 12px 12px;"><button class="btn-green">Confirm Order →</button></div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item active"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S3 · WEEKLY ADD-ON
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-weekly">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">Morning delivery · 5–7:30 AM</div></div>
+      <div class="cart-btn">🛒</div>
+    </div>
+    <div class="scroll-content">
+      <div class="home-hero">
+        <div class="home-greeting">Tomorrow's delivery</div>
+        <div class="home-title">Full Cream Milk 500ml</div>
+        <div class="home-delivery">🟢 Confirmed · Thu, 6 Mar</div>
+      </div>
+      <div class="phase-banner phase-1">⚡ Phase 1 · Weekly Add-On Module</div>
+
+      <!-- Did you forget tabs -->
+      <div style="padding:10px 12px 0;">
+        <div style="font-size:11px;font-weight:700;color:var(--gr);margin-bottom:8px;">Did you forget?</div>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">
+          <div class="badge badge-green" style="cursor:pointer;white-space:nowrap;">Buttermilk ₹18</div>
+          <div class="badge badge-green" style="cursor:pointer;white-space:nowrap;">Curd ₹49</div>
+          <div class="badge badge-green" style="cursor:pointer;white-space:nowrap;">Paneer ₹63</div>
+          <div class="badge badge-green" style="cursor:pointer;white-space:nowrap;">Bread ₹45</div>
+        </div>
+      </div>
+
+      <div class="section-head">📦 This Week's Add-Ons <span style="font-weight:400;color:var(--gr);font-size:9px;text-transform:none;letter-spacing:0;">Refreshes every Monday</span></div>
+
+      <div class="card">
+        <div style="background:var(--g3);height:4px;"></div>
+        <div class="card-inner">
+          <div class="prod-row" style="padding:0;border-bottom:1px solid #f5f5f5;">
+            <div class="prod-thumb">🧈</div>
+            <div class="prod-info"><div class="prod-name">A2 Desi Ghee 200g</div><div class="prod-sub">Subscribe: <span style="color:var(--g3);font-weight:700;">Save extra 5%</span></div></div>
+            <div style="text-align:right;"><div class="prod-price">₹271</div><div class="prod-old">₹299</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+          <div class="prod-row" style="padding:0;border-bottom:1px solid #f5f5f5;">
+            <div class="prod-thumb">🥚</div>
+            <div class="prod-info"><div class="prod-name">Free Range Eggs ×6</div><div class="prod-sub">Cage-free · Verified farm</div></div>
+            <div style="text-align:right;"><div class="prod-price">₹75</div><div class="prod-old">₹89</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+          <div class="prod-row" style="padding:0;">
+            <div class="prod-thumb">🧀</div>
+            <div class="prod-info"><div class="prod-name">Taaza Paneer 200g</div><div class="prod-sub">Made fresh daily · Cows only</div></div>
+            <div style="text-align:right;"><div class="prod-price">₹63</div><div class="prod-old">₹79</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+          <div style="height:10px;"></div>
+          <button class="btn-green">+ Add All to Tomorrow's Delivery</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S4 · D3–D5 ACTIVATION BOOSTER
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-d3d5">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">Delivery #3 confirmed ✅</div></div>
+      <div class="cart-btn">🛒</div>
+    </div>
+    <div class="scroll-content">
+      <div class="home-hero">
+        <div class="home-greeting">3 deliveries and counting!</div>
+        <div class="home-title">We have a gift for you 🎁</div>
+        <div class="home-delivery">🟢 Delivery #3 · Thu, 6 Mar</div>
+      </div>
+      <div class="phase-banner phase-1">⚡ Phase 1 · D3–D5 Activation Booster</div>
+      <div class="card" style="border:2px solid var(--g3);">
+        <div style="background:linear-gradient(90deg,var(--g1),var(--g2));padding:14px 16px;color:#fff;">
+          <div style="font-size:11px;opacity:.7;margin-bottom:4px;">Delivery #3 Unlocked</div>
+          <div style="font-family:'Nunito';font-weight:900;font-size:17px;">You trust our milk. Try our Atta at 70% off.</div>
+        </div>
+        <div class="card-inner">
+          <div class="prod-row" style="padding:0;margin-bottom:14px;">
+            <div class="prod-thumb" style="width:52px;height:52px;font-size:26px;">🌾</div>
+            <div class="prod-info">
+              <div class="prod-name">Whole Wheat Atta 1kg</div>
+              <div class="prod-sub">Stone-ground · 100% whole wheat</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                <span style="font-size:18px;font-weight:900;color:var(--g3);">₹24</span>
+                <span style="text-decoration:line-through;color:var(--gr);">₹79</span>
+                <span class="badge badge-red">70% off</span>
+              </div>
+            </div>
+          </div>
+          <div class="toggle-row" id="d3-toggle">
+            <div class="toggle-opt selected" onclick="selectToggle('d3-toggle',0)">One-time ₹24</div>
+            <div class="toggle-opt" onclick="selectToggle('d3-toggle',1)">Subscribe ₹21 <span style="font-size:9px;color:var(--g3);">Save 12%</span></div>
+          </div>
+          <div style="background:var(--gbg);border-radius:var(--r-xs);padding:8px 10px;margin:10px 0;font-size:11px;color:var(--g2);">⏰ Offer valid for <strong>48 hours</strong> — only for you, once</div>
+          <button class="btn-green">Add to Tomorrow's Delivery →</button>
+          <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--gr);cursor:pointer;">No thanks, I'll try it later</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S5 · SUBSCRIPTION BUNDLES
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-bundles">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Subscription Bundles</div><div class="app-bar-sub">Save up to 22% vs individual items</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-2">🏗️ Phase 2 · Subscription Bundles</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;">
+        <button class="btn-green btn-sm" style="white-space:nowrap;">All Bundles</button>
+        <button class="btn-outline btn-sm" style="white-space:nowrap;">Breakfast</button>
+        <button class="btn-outline btn-sm" style="white-space:nowrap;">Staples</button>
+        <button class="btn-outline btn-sm" style="white-space:nowrap;">Health</button>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--g3);">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div><div style="font-family:'Nunito';font-weight:800;font-size:15px;">🌅 Full Breakfast Bundle</div><div style="font-size:11px;color:var(--gr);margin-top:2px;">Milk · Eggs · Bread · Butter</div></div>
+            <span class="badge badge-green">Best seller</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <div style="text-align:center;flex:1;background:var(--gbg);border-radius:6px;padding:8px;"><div style="font-size:18px;font-weight:900;color:var(--g2);">₹189</div><div style="font-size:10px;color:var(--gr);">/day</div></div>
+            <div style="text-align:center;flex:1;background:#FEF3C7;border-radius:6px;padding:8px;"><div style="font-size:18px;font-weight:900;color:var(--or);">₹38</div><div style="font-size:10px;color:var(--gr);">saved/day</div></div>
+            <div style="text-align:center;flex:1;background:#FEE2E2;border-radius:6px;padding:8px;"><div style="font-size:18px;font-weight:900;color:var(--rd);">22%</div><div style="font-size:10px;color:var(--gr);">off MRP</div></div>
+          </div>
+          <button class="btn-green">Subscribe to Full Breakfast</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--ya);">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+            <div><div style="font-family:'Nunito';font-weight:800;font-size:15px;">📦 Monthly Staples Refill</div><div style="font-size:11px;color:var(--gr);margin-top:2px;">Atta · Ghee · Paneer · Rice · Dal</div></div>
+            <span class="badge badge-yellow">Fortnightly</span>
+          </div>
+          <div style="font-size:24px;font-weight:900;color:var(--bk);margin-bottom:4px;">₹1,299<span style="font-size:13px;font-weight:400;color:var(--gr);">/month</span></div>
+          <div style="font-size:11px;color:var(--rd);font-weight:700;margin-bottom:12px;">Save ₹260 vs buying individually</div>
+          <button class="btn-green">Subscribe to Staples Refill</button>
+        </div>
+      </div>
+
+      <!-- Smart Wallet -->
+      <div class="card" style="background:var(--g1);">
+        <div class="card-inner">
+          <div style="font-family:'Nunito';font-weight:800;font-size:14px;color:#fff;margin-bottom:4px;">💡 Smart Wallet Auto-Recharge</div>
+          <div style="font-size:11px;color:var(--g5);margin-bottom:12px;">Load ₹1,500/month → earn ₹50 cashback on next 3 transactions. Powered by CD Money.</div>
+          <button class="btn-green" style="background:var(--g3);">Set Up Auto-Recharge</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item active"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S6 · MONTHLY BULK DROP DAY
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-bulkdrop">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">Next Bulk Drop: 10 days away</div></div>
+      <div class="cart-btn">🛒 3</div>
+    </div>
+    <div class="scroll-content">
+      <div style="background:linear-gradient(90deg,#BF360C,#E64A19);padding:16px 18px;color:#fff;">
+        <div style="font-size:10px;opacity:.7;margin-bottom:4px;">📦 MONTHLY BULK DROP DAY</div>
+        <div style="font-family:'Nunito';font-weight:900;font-size:20px;margin-bottom:6px;">15 March — Staple Refill Day</div>
+        <div style="font-size:12px;opacity:.8;margin-bottom:12px;">Atta · Ghee · Dal · Rice · Sugar — up to 25% off on bulk orders</div>
+        <button class="btn-green" style="background:#fff;color:#BF360C;width:auto;padding:8px 16px;">Schedule My Drop →</button>
+      </div>
+      <div class="phase-banner phase-2">🏗️ Phase 2 · Monthly Bulk Drop Day</div>
+      <div class="section-head">🛒 Your March Staple List</div>
+      <div class="card">
+        <div class="card-inner" id="bulk-items">
+          <div class="prod-row" style="padding:6px 0;border-bottom:1px solid #f5f5f5;">
+            <input type="checkbox" checked style="accent-color:var(--g3);width:16px;height:16px;flex-shrink:0;">
+            <div class="prod-thumb">🌾</div>
+            <div class="prod-info"><div class="prod-name">Whole Wheat Atta 5kg</div></div>
+            <div style="text-align:right;"><div class="prod-price" style="color:var(--g3);">₹199</div><span class="badge badge-red" style="font-size:9px;">25% off</span></div>
+          </div>
+          <div class="prod-row" style="padding:6px 0;border-bottom:1px solid #f5f5f5;">
+            <input type="checkbox" checked style="accent-color:var(--g3);width:16px;height:16px;flex-shrink:0;">
+            <div class="prod-thumb">🧈</div>
+            <div class="prod-info"><div class="prod-name">A2 Desi Ghee 500g</div></div>
+            <div style="text-align:right;"><div class="prod-price" style="color:var(--g3);">₹399</div><span class="badge badge-red" style="font-size:9px;">20% off</span></div>
+          </div>
+          <div class="prod-row" style="padding:6px 0;">
+            <input type="checkbox" checked style="accent-color:var(--g3);width:16px;height:16px;flex-shrink:0;">
+            <div class="prod-thumb">🍚</div>
+            <div class="prod-info"><div class="prod-name">Basmati Rice 2kg</div></div>
+            <div style="text-align:right;"><div class="prod-price" style="color:var(--g3);">₹149</div><span class="badge badge-red" style="font-size:9px;">21% off</span></div>
+          </div>
+        </div>
+        <div class="savings-strip">
+          <div>Bundle ₹747 · <strong>Save ₹206</strong><div class="sub">vs MRP across all items</div></div>
+          <div style="font-size:11px;font-weight:700;">✦ Free delivery</div>
+        </div>
+        <div style="padding:12px;"><button class="btn-green">Confirm for 15 March →</button></div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S7 · HIGHER EARN RATE
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-earnrate">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Earn Rate on Spending</div><div class="app-bar-sub">More you explore, more you earn</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-2">🏗️ Phase 2 · Higher Earn Rate on Grocery</div>
+      <div class="card" style="background:var(--g1);">
+        <div class="card-inner" style="text-align:center;">
+          <div style="font-size:36px;font-weight:900;color:var(--g3);">1,240 pts</div>
+          <div style="font-size:13px;color:var(--g5);margin-top:4px;">available to redeem</div>
+        </div>
+      </div>
+      <div class="section-head">Your Earn Rates</div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;">
+            <span style="font-size:18px;width:30px;">🥛</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Milk (subscribed)</div><div style="font-size:11px;color:var(--gr);">Default subscription</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:800;color:var(--gr);">1 pt/₹10</div></div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;">
+            <span style="font-size:18px;width:30px;">🧀</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Dairy (curd, paneer, butter)</div><div style="font-size:11px;color:var(--gr);">Fresh dairy category</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:800;color:var(--g3);">1.5 pt/₹10</div></div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;background:var(--gbg);">
+            <span style="font-size:18px;width:30px;">🌾</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Grocery Staples 🔥</div><div style="font-size:11px;color:var(--g3);font-weight:700;">2× reward vs milk spend</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:800;color:var(--g3);">2 pt/₹10</div></div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;background:var(--gbg);">
+            <span style="font-size:18px;width:30px;">🗂️</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">New Category · First Buy</div><div style="font-size:11px;color:var(--g3);font-weight:700;">One-time bonus per new category</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:800;color:var(--g3);">+100 pts</div></div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;">
+            <span style="font-size:18px;width:30px;">🌿</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Subscriptions (not one-time)</div><div style="font-size:11px;color:var(--g3);font-weight:700;">Always earns double</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:800;color:var(--g3);">2× always</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-box" style="margin:4px 12px 12px;">💡 Milk is already your habit. Grocery earns 2× more — the nudge is built into every ₹ you spend.</div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item active"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S8 · MILESTONE UNLOCKS
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-milestone">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Milestone Progress</div><div class="app-bar-sub">Delivery #47 of 100</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-2">🏗️ Phase 2 · Milestone Unlock Structure</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-family:'Nunito';font-weight:800;font-size:15px;">🏆 Delivery #47</div>
+            <span class="badge badge-yellow">3 more → Ghee unlock</span>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:78%;"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--gr);font-weight:700;">
+            <span>D10 ✓</span><span>D25 ✓</span><span style="color:var(--ya);">D50 →</span><span>D100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">🎁 March Delivery Rewards</div>
+      <div class="card">
+        <div class="card-inner">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot done">✓</div>
+              <div class="tl-content">
+                <div class="tl-label">Taaza Paneer 100g — Free 🎉</div>
+                <div class="tl-sub">D45 Unlocked · ₹49 value · Added to next delivery</div>
+                <span class="badge badge-green" style="margin-top:4px;">Claimed</span>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot next">50</div>
+              <div class="tl-content">
+                <div class="tl-label">A2 Desi Ghee 50g — Free</div>
+                <div class="tl-sub">D50 · ₹79 value · <strong style="color:var(--ya);">3 deliveries away</strong></div>
+                <div style="margin-top:8px;"><div class="prog-wrap" style="height:5px;"><div class="prog-fill" style="width:78%;background:linear-gradient(90deg,var(--ya),#FDE68A);"></div></div></div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot locked">🔒</div>
+              <div class="tl-content">
+                <div class="tl-label" style="color:#aaa;">Stone Ground Atta 1kg — Free</div>
+                <div class="tl-sub">D100 · ₹89 value · 53 more deliveries</div>
+              </div>
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:4px;">🎁 Unlocked gifts are added to your next available delivery automatically.</div>
+        </div>
+      </div>
+
+      <div class="section-head">Category Milestones</div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div style="padding:12px 14px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;gap:10px;">
+            <div style="width:28px;height:28px;background:var(--g3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;">3</div>
+            <div style="flex:1;"><div style="font-size:12.5px;font-weight:700;">3 Categories Tried</div><div style="font-size:11px;color:var(--gr);">Milk + Atta + Paneer</div></div>
+            <span class="badge badge-green">+200 pts</span>
+          </div>
+          <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;opacity:.5;">
+            <div style="width:28px;height:28px;background:#eee;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;font-weight:900;">5</div>
+            <div style="flex:1;"><div style="font-size:12.5px;font-weight:700;">5 Categories Trial</div><div style="font-size:11px;color:var(--gr);">2 more to unlock</div></div>
+            <span class="badge" style="background:#f5f5f5;color:#aaa;">+500 pts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item active"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S9 · FAMILY PLAN
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-family">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Family Plan 🏘️</div><div class="app-bar-sub">Save 5–8% with a neighbour</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-2">🏗️ Phase 2 · Family Plan</div>
+      <div style="background:var(--g1);padding:18px;color:#fff;">
+        <div style="font-size:11px;opacity:.7;margin-bottom:6px;">Two households · One fulfilment cluster</div>
+        <div style="font-family:'Nunito';font-weight:900;font-size:18px;margin-bottom:6px;">Save 5–8% on Milk, Curd & Paneer</div>
+        <div style="font-size:12px;opacity:.8;margin-bottom:14px;">Link with a neighbour in your lane to unlock bulk pricing and shared delivery benefits</div>
+        <button class="btn-green">Invite a Neighbour →</button>
+      </div>
+      <div class="section-head">Linked Households</div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div style="display:flex;align-items:center;padding:14px;gap:12px;border-bottom:1px solid #f5f5f5;">
+            <div style="width:40px;height:40px;background:var(--gbg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;">🏠</div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:700;">Your Household</div>
+              <div style="font-size:11px;color:var(--gr);">Priya · Active 6 months</div>
+            </div>
+            <div style="text-align:right;font-size:12px;font-weight:700;color:var(--g3);">1,240 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:14px;gap:12px;">
+            <div style="width:40px;height:40px;background:var(--gbg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;">🏡</div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:700;">Sharma Family</div>
+              <div style="font-size:11px;color:var(--gr);">Sector 14, Gurgaon · Linked</div>
+            </div>
+            <div style="text-align:right;font-size:12px;font-weight:700;color:var(--g3);">880 pts</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-head">Joint Milestone</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="font-family:'Nunito';font-weight:800;font-size:14px;margin-bottom:8px;">🎁 ₹5,000 combined spend</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:62%;"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--gr);">
+            <span>₹3,100 spent so far</span><span>₹5,000 goal</span>
+          </div>
+          <div class="info-box" style="margin-top:10px;">When both households hit ₹5,000 combined, you both unlock: <strong>A2 Ghee 50g free</strong> + price-lock on milk for 60 days.</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item active"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S10 · SOURCE TRANSPARENCY
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-transparency">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Desi Danedar Ghee</div><div class="app-bar-sub">850ml · Premium A2</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-3">🔐 Phase 3 · Source Transparency Cards</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;">
+            <div class="prod-thumb" style="width:72px;height:72px;font-size:36px;background:#FFF8E1;border:1px solid #FFE082;">🧈</div>
+            <div>
+              <div style="font-family:'Nunito';font-weight:800;font-size:15px;line-height:1.3;">Desi Danedar Cow Ghee</div>
+              <div style="font-size:11px;color:var(--gr);margin-top:2px;">850ml × 4 bottles</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                <span style="font-size:22px;font-weight:900;color:var(--bk);">₹699</span>
+                <span style="text-decoration:line-through;color:var(--gr);">₹899</span>
+                <span class="badge badge-red">22% off</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn-green btn-sm">Add to Next Delivery</button>
+        </div>
+      </div>
+
+      <div class="section-head">🔍 Why Trust CD?</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+            <div style="text-align:center;background:var(--gbg);border-radius:var(--r-xs);padding:10px 6px;">
+              <div style="font-size:20px;margin-bottom:4px;">📍</div>
+              <div style="font-size:10px;font-weight:700;color:var(--g2);">Farm Origin</div>
+              <div style="font-size:10px;color:var(--gr);">Rajasthan Gir Cows</div>
+            </div>
+            <div style="text-align:center;background:var(--gbg);border-radius:var(--r-xs);padding:10px 6px;">
+              <div style="font-size:20px;margin-bottom:4px;">🧪</div>
+              <div style="font-size:10px;font-weight:700;color:var(--g2);">Quality</div>
+              <div style="font-size:10px;color:var(--gr);">FSSAI Certified</div>
+            </div>
+            <div style="text-align:center;background:var(--gbg);border-radius:var(--r-xs);padding:10px 6px;">
+              <div style="font-size:20px;margin-bottom:4px;">🌿</div>
+              <div style="font-size:10px;font-weight:700;color:var(--g2);">No Additives</div>
+              <div style="font-size:10px;color:var(--gr);">100% Pure A2</div>
+            </div>
+          </div>
+
+          <!-- Lab test (Milkbasket-style) -->
+          <div style="background:var(--gbg);border-radius:var(--r-xs);padding:12px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--g1);margin-bottom:4px;">🔬 Lab Test Reports</div>
+            <div style="font-size:11px;color:var(--gr);margin-bottom:10px;">Tested to meet safety & quality standards</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:4px;padding:8px 10px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;background:var(--g3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:900;">1</span><span style="font-size:11px;font-weight:700;">Tested for Adulterants</span></div>
+              <button class="btn-dark btn-green" style="padding:4px 10px;font-size:10px;">Open</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:4px;padding:8px 10px;">
+              <div style="display:flex;align-items:center;gap:6px;"><span style="width:16px;height:16px;background:var(--g3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:900;">2</span><span style="font-size:11px;font-weight:700;">SNF & Fat Content Report</span></div>
+              <button class="btn-dark btn-green" style="padding:4px 10px;font-size:10px;">Open</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">vs Leading Brands</div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div class="compare-table">
+            <div class="compare-row compare-head">
+              <div class="compare-cell">Metric</div>
+              <div class="compare-cell cd">CD ✓</div>
+              <div class="compare-cell">Brand X</div>
+              <div class="compare-cell">Brand Y</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell">Cow type</div>
+              <div class="compare-cell cd">A2 Gir</div>
+              <div class="compare-cell">Mixed</div>
+              <div class="compare-cell" style="color:#aaa;">?</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell">Additives</div>
+              <div class="compare-cell cd">None</div>
+              <div class="compare-cell">Colour</div>
+              <div class="compare-cell">Colour</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell">Lab report</div>
+              <div class="compare-cell cd">✅ Yes</div>
+              <div class="compare-cell">❌ No</div>
+              <div class="compare-cell">❌ No</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item active"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S11 · TRUST BRIDGE TRIAL
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-trustbridge">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">90-day subscriber · Special gift unlocked</div></div>
+      <div class="cart-btn">🛒</div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-3">🔐 Phase 3 · Trust Bridge Trial</div>
+      <div class="card" style="border:2px solid var(--g3);">
+        <div style="background:linear-gradient(135deg,var(--g1),var(--g2));padding:18px;color:#fff;">
+          <div style="font-size:11px;opacity:.7;margin-bottom:6px;">90 Days of Trust Milestone 🎖️</div>
+          <div style="font-family:'Nunito';font-weight:900;font-size:17px;line-height:1.3;">You've trusted our milk for 90 days. Now try our Atta — on us.</div>
+        </div>
+        <div class="card-inner">
+          <div class="prod-row" style="padding:0;margin-bottom:14px;">
+            <div class="prod-thumb" style="width:56px;height:56px;font-size:28px;">🌾</div>
+            <div class="prod-info">
+              <div class="prod-name">Whole Wheat Atta 1kg</div>
+              <div class="prod-sub">Stone-ground · As a loyalty privilege</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                <span style="font-size:20px;font-weight:900;color:var(--g3);">₹39</span>
+                <span style="text-decoration:line-through;color:var(--gr);">₹79</span>
+                <span class="badge badge-red">50% loyalty discount</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn-green">Claim My Loyalty Trial →</button>
+          <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--gr);">One-time offer · Valid for 7 days</div>
+        </div>
+      </div>
+      <div class="info-box" style="margin:0 12px 10px;">🤝 This offer is only available to subscribers who've been with us 90+ days — because your trust matters to us.</div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S12 · CATEGORY UNLOCK EXCLUSIVITY
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-exclusivity">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Unlocks & Exclusives</div><div class="app-bar-sub">Spend more · Access more</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-3">🔐 Phase 3 · Category Unlock Exclusivity</div>
+      <div class="unlock-bar">
+        <div class="unlock-tier active">
+          <span class="unlock-icon">🔓</span>
+          <div class="unlock-info">
+            <div class="unlock-title">A2 Ghee 200ml — Exclusive SKU</div>
+            <div class="unlock-sub">Unlocked at ₹5,000 spend · only on CD</div>
+          </div>
+          <span class="unlock-tag active">Unlocked</span>
+        </div>
+        <div class="unlock-tier">
+          <span class="unlock-icon">🛍️</span>
+          <div class="unlock-info">
+            <div class="unlock-title">Early Access — New Launches</div>
+            <div class="unlock-sub">₹10,000 spend · ₹2,380 away</div>
+          </div>
+          <span class="unlock-tag locked">Locked</span>
+        </div>
+        <div class="unlock-tier">
+          <span class="unlock-icon">🌱</span>
+          <div class="unlock-info">
+            <div class="unlock-title">Farm Visit Invite — Rajasthan</div>
+            <div class="unlock-sub">3 new categories tried · 2 more to go</div>
+          </div>
+          <span class="unlock-tag locked">Locked</span>
+        </div>
+        <div class="unlock-tier">
+          <span class="unlock-icon">👑</span>
+          <div class="unlock-info">
+            <div class="unlock-title">VIP Preview — Spring Range</div>
+            <div class="unlock-sub">₹15,000 spend · Gold tier required</div>
+          </div>
+          <span class="unlock-tag locked">Locked</span>
+        </div>
+      </div>
+      <div class="section-head">Your Progress</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:12.5px;font-weight:700;">Total Spend</span>
+            <span style="font-size:12.5px;font-weight:800;color:var(--g3);">₹7,620</span>
+          </div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:76%;"></div></div>
+          <div style="font-size:11px;color:var(--gr);margin-top:6px;">₹2,380 more → Early Access unlocks</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item active"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S13 · RECIPE-LED COMMERCE
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-recipe">
+    <div class="app-bar">
+      <div><div class="app-bar-title">Good morning, Priya 👋</div><div class="app-bar-sub">Morning delivery · 5–7:30 AM</div></div>
+      <div class="cart-btn">🛒</div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-4">🚀 Phase 4 · Recipe-Led Commerce</div>
+      <div style="padding:0 12px 10px;">
+        <div class="recipe-hero">
+          <div style="font-size:10px;opacity:.6;margin-bottom:4px;">TRENDING THIS WEEK</div>
+          <div style="font-family:'Nunito';font-weight:900;font-size:18px;line-height:1.2;margin-bottom:8px;">Creamy Paneer<br>Butter Masala</div>
+          <button style="background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);color:#fff;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer;">View Full Recipe →</button>
+        </div>
+      </div>
+
+      <div style="padding:0 12px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--gr);">You have 2 of 5 ingredients · Add missing:</div>
+      </div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div class="prod-row" style="padding:10px 14px;border-bottom:1px solid #f5f5f5;">
+            <div style="width:18px;height:18px;background:var(--g3);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;flex-shrink:0;">✓</div>
+            <div class="prod-thumb">🧀</div>
+            <div class="prod-info"><div class="prod-name">Paneer 200g</div><div class="prod-sub" style="color:var(--g3);font-weight:700;">In subscription ✓</div></div>
+          </div>
+          <div class="prod-row" style="padding:10px 14px;border-bottom:1px solid #f5f5f5;">
+            <div style="width:18px;height:18px;background:#eee;border-radius:3px;flex-shrink:0;"></div>
+            <div class="prod-thumb">🧈</div>
+            <div class="prod-info"><div class="prod-name">Butter 100g</div><div class="prod-sub">₹55 · In stock</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+          <div class="prod-row" style="padding:10px 14px;border-bottom:1px solid #f5f5f5;">
+            <div style="width:18px;height:18px;background:#eee;border-radius:3px;flex-shrink:0;"></div>
+            <div class="prod-thumb">🍅</div>
+            <div class="prod-info"><div class="prod-name">Tomatoes 500g</div><div class="prod-sub">₹28 · Farm fresh</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+          <div class="prod-row" style="padding:10px 14px;">
+            <div style="width:18px;height:18px;background:#eee;border-radius:3px;flex-shrink:0;"></div>
+            <div class="prod-thumb">🌿</div>
+            <div class="prod-info"><div class="prod-name">Coriander 50g</div><div class="prod-sub">₹15 · Fresh cut</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+        <div style="padding:12px;border-top:1px solid #f5f5f5;">
+          <button class="btn-green">+ Add All 3 Missing Ingredients</button>
+        </div>
+      </div>
+
+      <!-- Social proof cross-sell -->
+      <div class="card" style="background:var(--yl);border:1px solid #FFE082;">
+        <div class="card-inner">
+          <div style="font-size:12px;font-weight:700;color:#92400E;margin-bottom:8px;">87% who ordered Paneer also added:</div>
+          <div class="prod-row" style="padding:0;margin-bottom:0;">
+            <div class="prod-thumb">🍯</div>
+            <div class="prod-info"><div class="prod-name">Farm Honey</div><div class="prod-sub">Pairs well with naan</div></div>
+            <button class="add-btn">ADD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item active"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S14 · DIETITIAN BASKETS
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-dietitian">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Health Baskets</div><div class="app-bar-sub">Curated by nutritionists</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-4">🚀 Phase 4 · Dietitian-Backed Subscription Tier</div>
+      <div style="background:linear-gradient(135deg,#1a3a1a,#2E7D32);padding:16px 18px;color:#fff;">
+        <div style="font-size:11px;opacity:.7;margin-bottom:4px;">VIP Add-On</div>
+        <div style="font-family:'Nunito';font-weight:900;font-size:17px;line-height:1.3;">Curated by Registered Dietitians. Delivered Monthly.</div>
+      </div>
+      <div class="section-head">Choose Your Health Goal</div>
+
+      <div class="diet-cards" style="padding:0 12px 10px;">
+        <div class="diet-card">
+          <div class="diet-card-top" style="background:var(--g3);"></div>
+          <div style="font-size:24px;margin-bottom:6px;">💪</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">High-Protein</div>
+          <div style="font-size:10px;color:var(--gr);margin-bottom:8px;">Paneer · Eggs · Dal · Ghee</div>
+          <div style="font-size:14px;font-weight:900;color:var(--g3);">₹2,499<span style="font-size:10px;font-weight:400;color:var(--gr);">/mo</span></div>
+          <button class="btn-green" style="margin-top:8px;padding:7px 10px;font-size:10px;">Add to VIP Plan</button>
+        </div>
+        <div class="diet-card">
+          <div class="diet-card-top" style="background:#1565C0;"></div>
+          <div style="font-size:24px;margin-bottom:6px;">🧒</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Child Nutrition</div>
+          <div style="font-size:10px;color:var(--gr);margin-bottom:8px;">Milk · Fruits · Oats · Nuts</div>
+          <div style="font-size:14px;font-weight:900;color:#1565C0;">₹1,999<span style="font-size:10px;font-weight:400;color:var(--gr);">/mo</span></div>
+          <button class="btn-green" style="margin-top:8px;padding:7px 10px;font-size:10px;background:#1565C0;">Add to VIP Plan</button>
+        </div>
+        <div class="diet-card">
+          <div class="diet-card-top" style="background:var(--pu);"></div>
+          <div style="font-size:24px;margin-bottom:6px;">🩺</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Diabetic-Friendly</div>
+          <div style="font-size:10px;color:var(--gr);margin-bottom:8px;">Low GI · High fibre</div>
+          <div style="font-size:14px;font-weight:900;color:var(--pu);">₹2,199<span style="font-size:10px;font-weight:400;color:var(--gr);">/mo</span></div>
+          <button class="btn-green" style="margin-top:8px;padding:7px 10px;font-size:10px;background:var(--pu);">Add to VIP Plan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div style="font-family:'Nunito';font-weight:800;font-size:13px;margin-bottom:8px;">What's included:</div>
+          <div style="font-size:12px;color:var(--gr);line-height:1.8;">
+            ✅ Monthly delivery of 8–12 products<br>
+            ✅ Dietitian consultation (15 min / month)<br>
+            ✅ Personalised nutrition guide PDF<br>
+            ✅ Substitution flexibility if you dislike any item<br>
+            ✅ Cancel anytime
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item active"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       S15 · ZERO-WASTE GREEN POINTS
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-greenpoints">
+    <div class="app-bar">
+      <div class="back-btn">←</div>
+      <div><div class="app-bar-title">Green Points 🌿</div><div class="app-bar-sub">Earn by consolidating on CD</div></div>
+      <div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="phase-banner phase-4">🚀 Phase 4 · Zero-Waste Loyalty Incentive</div>
+      <div class="card" style="background:var(--g1);">
+        <div class="card-inner" style="text-align:center;">
+          <div style="font-size:36px;font-weight:900;color:var(--g3);">340 🌿</div>
+          <div style="font-size:13px;color:var(--g5);margin-top:2px;">Green Points this month</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;">= 3.4kg CO₂ saved vs 3-platform shopping</div>
+        </div>
+      </div>
+
+      <div class="section-head">Earn Green Points</div>
+      <div class="card">
+        <div class="card-inner" style="padding:0;">
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;background:var(--gbg);">
+            <span style="font-size:20px;width:32px;">🌿</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">All groceries on CD this week</div><div style="font-size:11px;color:var(--g3);font-weight:700;">Consolidation bonus</div></div>
+            <div style="font-size:13px;font-weight:800;color:var(--g3);">+50 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;">
+            <span style="font-size:20px;width:32px;">🚫</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Zero Swiggy/Zepto this month</div><div style="font-size:11px;color:var(--gr);">Full platform consolidation</div></div>
+            <div style="font-size:13px;font-weight:800;color:var(--g3);">+200 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;">
+            <span style="font-size:20px;width:32px;">♻️</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Return packaging for reuse</div><div style="font-size:11px;color:var(--gr);">Milk bottles, glass jars</div></div>
+            <div style="font-size:13px;font-weight:800;color:var(--g3);">+30 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f5f5f5;">
+            <span style="font-size:20px;width:32px;">🌱</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Subscribe to 5+ categories</div><div style="font-size:11px;color:var(--gr);">One-time on reaching 5</div></div>
+            <div style="font-size:13px;font-weight:800;color:var(--g3);">+100 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px;">
+            <span style="font-size:20px;width:32px;">📊</span>
+            <div style="flex:1;margin-left:8px;"><div style="font-size:13px;font-weight:700;">Weekly spend entirely on CD</div><div style="font-size:11px;color:var(--gr);">Points multiplier applied</div></div>
+            <div style="font-size:13px;font-weight:800;color:var(--g3);">2× pts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">Redeem Green Points</div>
+      <div class="card">
+        <div class="card-inner">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f5f5;">
+            <div><div style="font-size:12.5px;font-weight:700;">🌳 Plant a tree on your behalf</div><div style="font-size:11px;color:var(--gr);">Partnership with Green Yatra</div></div>
+            <div style="font-size:12px;font-weight:700;color:var(--g3);">200 pts</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;">
+            <div><div style="font-size:12.5px;font-weight:700;">♻️ Eco-friendly packaging upgrade</div><div style="font-size:11px;color:var(--gr);">All your orders switch to bioplastic</div></div>
+            <div style="font-size:12px;font-weight:700;color:var(--g3);">150 pts</div>
+          </div>
+          <button class="btn-green" style="margin-top:8px;">View All Redemptions</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav"><div class="bn-item"><div class="bn-icon">🏠</div><span>Home</span></div><div class="bn-item"><div class="bn-icon">⊞</div><span>Products</span></div><div class="bn-item"><div class="bn-icon">%</div><span>Offers</span></div><div class="bn-item active"><div class="bn-icon">⭐</div><span>Rewards</span></div><div class="bn-item"><div class="bn-icon">👤</div><span>Me</span></div></div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- ── FEATURE CAPTION ────────────────────────────── -->
+<div id="caption" style="width:360px;background:#222;border-radius:12px;padding:16px 18px;margin-top:12px;font-size:12px;color:rgba(255,255,255,.7);line-height:1.6;"></div>
+
+</div><!-- /phone-wrap -->
+</div><!-- /shell -->
+
+<script>
+const captions = {
+  snack:"🍪 Snack of the Day — Surfaces a ₹15–30 impulse add-on during the milk interaction. Zero new navigation needed. Popup triggers from the cart button. Try it: tap 🛒 1.",
+  checkout:"✅ Default Add at Checkout — A recommended item (Honey here) is pre-checked. Default bias means even 10% conversion × large base = big category trial volume.",
+  weekly:"📦 Weekly Add-On Module — Curated 3-item list refreshes every Monday. 'Did you forget?' tabs surface repeat items (Swiggy-inspired). Single CTA adds all.",
+  d3d5:"🚀 D3–D5 Booster — Triggers after delivery #3, the optimal adoption window. 70% trial price with a trust-bridge message. Toggle between one-time and subscribe.",
+  bundles:"🎁 Subscription Bundles — Shifts customers from SKU-level to bundle thinking. Smart Wallet auto-recharge (powered by CD Money) removes payment friction.",
+  bulkdrop:"📅 Monthly Bulk Drop Day — A ritualized kitchen-refill event competing with supermarket bulk trips. Pre-checked staples, savings strip, single confirm tap.",
+  earnrate:"🎯 Higher Earn Rate — Milk is already a habit (1 pt/₹10). Grocery earns 2× more. New categories earn +100 bonus pts. Nudge is embedded in every rupee.",
+  milestone:"🏆 Milestone Progress — Delivery milestones with free farm products. Timeline UI (Firstcry/Mill Story-style). Category milestones reward product exploration.",
+  family:"🏘️ Family Plan — Two nearby households share a fulfilment cluster. Joint spend milestones make category exploration a social act between neighbours.",
+  transparency:"🔍 Source Transparency — Farm origin, lab reports (Milkbasket-inspired), comparison vs leading brands. Answers the 'why trust CD for staples?' objection directly.",
+  trustbridge:"🤝 Trust Bridge Trial — Triggers at 90-day milk milestone. 50% off atta framed as a loyalty privilege, not a discount. The copy says it all: 'You trust our milk.'",
+  exclusivity:"🔐 Category Exclusivity — Tiered unlocks as spend grows. Exclusive SKUs, early launch access, farm visits. Exclusivity motivates without relying on discounts.",
+  recipe:"🍽️ Recipe-Led Commerce — Recipes drawn from your subscriptions. Ingredient diff shows owned ✓ vs missing ADD. Social proof: '87% also added…'. One-tap basket fill.",
+  dietitian:"🥗 Dietitian Baskets — VIP add-on positioning CD as a health brand. Three goal types, each curated by a registered dietitian with monthly consultation included.",
+  greenpoints:"♻️ Green Points — Earn by consolidating onto CD vs Swiggy/Zepto. Appeals to urban eco-conscious households. Redeem for tree plantings or packaging upgrades."
+};
+
+let current = 'snack';
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelector(`[onclick="go('${id}')"]`).classList.add('active');
+  document.getElementById('caption').textContent = captions[id] || '';
+  current = id;
+  // hide any overlays
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+}
+
+function showSnack() {
+  document.getElementById('snack-overlay').classList.add('show');
+}
+function hideSnack() {
+  document.getElementById('snack-overlay').classList.remove('show');
+}
+function snackAdded() {
+  hideSnack();
+  alert('✅ Peanut Chikki added to tomorrow\'s delivery!');
+}
+function removeHoney(btn) {
+  btn.closest('.card').remove();
+}
+function selectToggle(id, idx) {
+  const t = document.getElementById(id);
+  t.querySelectorAll('.toggle-opt').forEach((o,i) => {
+    o.classList.toggle('selected', i === idx);
+  });
+}
+
+// Init caption
+document.getElementById('caption').textContent = captions['snack'];
+</script>
+</body>
+</html>
